@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../app/routes.dart';
 import '../../../core/crypto/crypto_service.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/diag_log.dart';
 import '../../../core/services/export_service.dart';
 import '../../../core/services/secure_window_service.dart';
 import '../../../core/storage/database.dart';
@@ -262,5 +263,26 @@ class SettingsController extends GetxController {
 
   void gotoCategoryManage() {
     Get.toNamed(AppRoutes.categoryManage);
+  }
+
+  /// 导出诊断日志：分享日志文件，供用户反馈问题
+  Future<void> exportDiagnostics() async {
+    if (isBusy.value) return;
+    isBusy.value = true;
+    try {
+      final files = await DiagLog.instance.filesForExport();
+      if (files.isEmpty) {
+        AppNotification.info('暂无日志', '尚未生成诊断日志');
+        return;
+      }
+      await Share.shareXFiles(
+        files.map((f) => XFile(f.path)).toList(),
+        text: 'LocalPwd 诊断日志',
+      );
+    } catch (e) {
+      AppNotification.error('导出失败', e.toString());
+    } finally {
+      isBusy.value = false;
+    }
   }
 }

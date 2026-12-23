@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.Bundle
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -14,6 +15,44 @@ class MainActivity : FlutterFragmentActivity() {
     private val channelName = "com.localpwd.local_pwd/secure"
     private var channel: MethodChannel? = null
     private var screenReceiver: BroadcastReceiver? = null
+
+    /// 把原生生命周期事件转发到 Dart 侧诊断日志（生命周期风暴发生在原生层，Dart 观察不到）
+    private fun diag(state: String) {
+        try {
+            channel?.invokeMethod("nativeLifecycle", state)
+        } catch (_: Exception) {
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        diag("onCreate")
+    }
+
+    override fun onStart() {
+        super.onStart()
+        diag("onStart")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        diag("onResume")
+    }
+
+    override fun onPause() {
+        diag("onPause")
+        super.onPause()
+    }
+
+    override fun onStop() {
+        diag("onStop")
+        super.onStop()
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        diag("onRestart")
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -58,6 +97,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        diag("onDestroy")
         screenReceiver?.let {
             try {
                 unregisterReceiver(it)

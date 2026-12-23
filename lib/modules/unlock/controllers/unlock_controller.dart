@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/diag_log.dart';
 import '../../../app/routes.dart';
 
 class UnlockController extends GetxController {
@@ -20,6 +21,7 @@ class UnlockController extends GetxController {
 
   @override
   void onInit() {
+    DiagLog.instance.log('UNLOCK', 'controller onInit');
     super.onInit();
     _initState();
   }
@@ -29,6 +31,13 @@ class UnlockController extends GetxController {
     needsMasterCheck.value = await _auth.needMasterPasswordCheck;
     canUseBiometric.value = await _auth.canCheckBiometrics;
     isBiometricEnabled.value = await _auth.isBiometricEnabled;
+    DiagLog.instance.log(
+        'UNLOCK',
+        'flags initialized=${isInitialized.value} '
+        'needMaster=${needsMasterCheck.value} '
+        'bioEnabled=${isBiometricEnabled.value} '
+        'canBio=${canUseBiometric.value} '
+        'lifecycle=${WidgetsBinding.instance.lifecycleState}');
 
     // 如果生物识别可用且不需要定期验证，尝试自动弹出生物识别
     if (isInitialized.value &&
@@ -36,6 +45,10 @@ class UnlockController extends GetxController {
         isBiometricEnabled.value &&
         canUseBiometric.value) {
       await tryBiometric();
+      DiagLog.instance.log(
+          'UNLOCK',
+          'auto biometric finished isClosed=$isClosed '
+          'lifecycle=${WidgetsBinding.instance.lifecycleState}');
       // 生物识别成功已导航到首页，controller 已 dispose，不再更新 UI
       if (isClosed) return;
     }
@@ -92,7 +105,11 @@ class UnlockController extends GetxController {
 
   /// 生物识别解锁
   Future<void> tryBiometric() async {
+    DiagLog.instance.log(
+        'UNLOCK', 'biometric invoked lifecycle=${WidgetsBinding.instance.lifecycleState}');
     final ok = await _auth.tryBiometricUnlock();
+    DiagLog.instance.log(
+        'UNLOCK', 'biometric result=$ok lifecycle=${WidgetsBinding.instance.lifecycleState}');
     if (ok) {
       Get.offAllNamed(AppRoutes.home);
     }
@@ -102,6 +119,7 @@ class UnlockController extends GetxController {
 
   @override
   void onClose() {
+    DiagLog.instance.log('UNLOCK', 'controller onClose');
     passwordController.dispose();
     confirmController.dispose();
     super.onClose();

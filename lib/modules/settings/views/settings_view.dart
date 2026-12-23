@@ -90,6 +90,12 @@ class SettingsView extends GetView<SettingsController> {
             title: Text('数据存储'),
             subtitle: Text('纯本地存储，无网络通信'),
           ),
+          ListTile(
+            leading: const Icon(Icons.bug_report_outlined),
+            title: const Text('导出诊断日志'),
+            subtitle: const Text('遇到异常时导出反馈给开发者'),
+            onTap: controller.exportDiagnostics,
+          ),
         ],
       ),
     );

@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 
 import 'routes.dart';
 import 'bindings.dart';
+import '../core/services/diag_log.dart';
+import '../core/services/diag_route_observer.dart';
 import '../core/services/lock_service.dart';
 import '../core/services/secure_window_service.dart';
 
@@ -17,6 +19,7 @@ class _LocalPwdAppState extends State<LocalPwdApp> {
   @override
   void initState() {
     super.initState();
+    DiagLog.instance.log('APP', 'LocalPwdApp initState');
     LockService.instance.init();
     SecureWindowService.instance.apply();
   }
@@ -68,6 +71,7 @@ class _LocalPwdAppState extends State<LocalPwdApp> {
       initialBinding: AppBindings(),
       initialRoute: AppRoutes.unlock,
       getPages: AppRoutes.pages,
+      navigatorObservers: [DiagRouteObserver()],
       builder: (context, child) {
         return Obx(() => Stack(
               children: [
